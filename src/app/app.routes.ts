@@ -19,9 +19,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/shop/shop.component').then(m => m.ShopComponent)
   },
   {
-    // ✅ Ruta con slug opcional: /product/4/tiza-premium
     path: 'product/:id/:slug?',
     loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent)
+  },
+  {
+    path: 'categories',
+    loadComponent: () => import('./features/categories/categories.component').then(m => m.CategoriesComponent)
+  },
+  {
+    path: 'events',
+    loadComponent: () => import('./features/events/events.component').then(m => m.EventsComponent)
+  },
+  {
+    path: 'videos',
+    loadComponent: () => import('./features/videos/videos.component').then(m => m.VideosComponent)
+  },
+  {
+    path: 'contact',
+    loadComponent: () => import('./features/contact/contact.component').then(m => m.ContactComponent)
   },
   {
     path: 'cart',

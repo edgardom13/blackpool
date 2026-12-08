@@ -68,11 +68,17 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       </div>
     </section>
 
-    <!-- Banner -->
-    <section class="banner">
+    <!-- Banners dinámicos con imagen de fondo -->
+    <section 
+      class="banner" 
+      *ngFor="let banner of banners"
+      [style.background-image]="banner.image_url ? 'url(' + banner.image_url + ')' : 'none'">
+      <div class="banner-bg-overlay"></div>
       <div class="banner-content">
-        <h2>TODO PARA TU <span class="blue">PASIÓN</span><br>POR EL <span class="blue">BILLAR</span></h2>
-        <a routerLink="/shop" class="btn-outline">Explora la tienda →</a>
+        <h2>{{ banner.title }}<br><span class="blue">{{ banner.subtitle }}</span></h2>
+        <a [routerLink]="banner.button_link || '/shop'" class="btn-outline" *ngIf="banner.button_text">
+          {{ banner.button_text }} →
+        </a>
       </div>
       <div class="banner-ball">
         <div class="ball-8-large">8</div>
@@ -278,32 +284,40 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
+
+    /* ✅ BANNER CON IMAGEN DE FONDO */
     .banner {
-      background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
-      padding: 80px 100px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      padding: 100px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: relative;
       overflow: hidden;
+      min-height: 380px;
+      transition: background 0.5s ease;
     }
-    .banner::before {
-      content: '';
+    .banner-bg-overlay {
       position: absolute;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      width: 400px;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.2), transparent);
+      inset: 0;
+      background: linear-gradient(135deg, rgba(5, 7, 11, 0.92) 0%, rgba(5, 7, 11, 0.65) 50%, rgba(5, 7, 11, 0.4) 100%);
+      z-index: 1;
+    }
+    .banner-content {
+      position: relative;
+      z-index: 2;
     }
     .banner-content h2 {
       color: white;
-      font-size: 48px;
+      font-size: 52px;
       font-weight: 900;
       margin: 0 0 30px 0;
-      line-height: 1.2;
+      line-height: 1.15;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.8);
     }
-    .banner-content .blue { color: #3b82f6; }
+    .banner-content .blue { color: #0095ff; }
     .banner-ball { position: relative; z-index: 2; }
     .ball-8-large {
       width: 150px;
@@ -318,6 +332,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       color: white;
       box-shadow: 0 0 60px rgba(59, 130, 246, 0.5);
     }
+
     .features {
       padding: 60px 0;
       background: #0a0a0a;
@@ -353,13 +368,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       font-size: 40px;
       border: 1px solid #2a2a2a;
     }
-    .social-links {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-    .social-links span { color: #999; font-size: 14px; }
-    .social-links a { font-size: 20px; text-decoration: none; }
 
     @media (max-width: 1024px) {
       .categories-grid { grid-template-columns: repeat(4, 1fr); }
@@ -374,6 +382,9 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       .community-grid { grid-template-columns: repeat(3, 1fr); }
       .hero-image { display: none; }
       .hero-content { padding: 0 20px; text-align: center; }
+      .banner { padding: 40px 20px; min-height: 280px; }
+      .banner-content h2 { font-size: 28px; }
+      .ball-8-large { width: 100px; height: 100px; font-size: 40px; }
     }
   `]
 })
@@ -383,22 +394,35 @@ export class HomeComponent implements OnInit {
   loadingProducts = true;
   productsError = '';
   communityEmojis = ['🎱', '🎯', '🏆', '🎲', '🎪', '🎭'];
+  banners: any[] = [];
 
   constructor(
     private productsService: ProductsService,
-    private cdr: ChangeDetectorRef   // ✅ Inyectamos el detector de cambios
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
     this.loadFeaturedProducts();
     this.loadCategories();
+    this.loadBanners();
+  }
+
+  async loadBanners() {
+    try {
+      const result = await this.productsService.getBanners();
+      this.banners = Array.isArray(result.data) ? result.data : [];
+      console.log('✅ Banners cargados:', this.banners.length);
+      this.cdr.detectChanges();
+    } catch (err) {
+      console.error('❌ Error cargando banners:', err);
+    }
   }
 
   async loadFeaturedProducts() {
     this.loadingProducts = true;
     this.productsError = '';
     this.featuredProducts = [];
-    this.cdr.detectChanges(); // ✅ Fuerza a dibujar el spinner
+    this.cdr.detectChanges();
 
     try {
       const result = await this.productsService.getFeaturedProducts();
@@ -414,7 +438,7 @@ export class HomeComponent implements OnInit {
       console.error('❌ Excepción:', err);
     } finally {
       this.loadingProducts = false;
-      this.cdr.detectChanges(); // ✅ Fuerza a dibujar los productos YA
+      this.cdr.detectChanges();
     }
   }
 
@@ -423,7 +447,7 @@ export class HomeComponent implements OnInit {
       const result = await this.productsService.getCategories();
       this.categories = Array.isArray(result.data) ? result.data : [];
       console.log('✅ Categorías cargadas:', this.categories.length);
-      this.cdr.detectChanges(); // ✅ Fuerza a dibujar las categorías
+      this.cdr.detectChanges();
     } catch (err) {
       console.error('❌ Error cargando categorías:', err);
     }

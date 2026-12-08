@@ -8,12 +8,14 @@ export class ProductsService {
 
   constructor(private supabaseService: SupabaseService) {}
 
+  // ========== PRODUCTOS ==========
   async getFeaturedProducts() {
     const supabase = this.supabaseService.getClient();
     const { data, error } = await supabase
       .from('products')
       .select('*, categories(name, slug)')
       .eq('is_featured', true)
+      .eq('visible', true)
       .limit(6);
     
     console.log('📡 getFeaturedProducts - data:', data, 'error:', error);
@@ -49,5 +51,40 @@ export class ProductsService {
       .single();
     
     return { data: data || null, error };
+  }
+
+  // ========== BANNERS ==========
+  async getBanners() {
+    const supabase = this.supabaseService.getClient();
+    const { data, error } = await supabase
+      .from('banners')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order');
+    
+    return { data: data || [], error };
+  }
+
+  // ========== EVENTOS ==========
+  async getEvents() {
+    const supabase = this.supabaseService.getClient();
+    const { data, error } = await supabase
+      .from('events')
+      .select('*')
+      .eq('is_active', true)
+      .order('event_date');
+    
+    return { data: data || [], error };
+  }
+
+  // ========== VIDEOS ==========
+  async getVideos() {
+    const supabase = this.supabaseService.getClient();
+    const { data, error } = await supabase
+      .from('videos')
+      .select('*')
+      .eq('is_active', true);
+    
+    return { data: data || [], error };
   }
 }

@@ -43,9 +43,10 @@ import { CartService } from '../../../core/services/cart.service';
           <ul class="nav-menu">
             <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Inicio</a></li>
             <li><a routerLink="/shop" routerLinkActive="active">Tienda</a></li>
-            <li><a routerLink="/shop" [queryParams]="{tab: 'categories'}">Categorías</a></li>
-            <li><a routerLink="/shop" [queryParams]="{tab: 'new'}">Novedades</a></li>
-            <li><a routerLink="/shop" [queryParams]="{tab: 'contact'}">Contacto</a></li>
+            <li><a routerLink="/categories" routerLinkActive="active">Categorías</a></li>
+            <li><a routerLink="/events" routerLinkActive="active">Eventos</a></li>
+            <li><a routerLink="/videos" routerLinkActive="active">Videos</a></li>
+            <li><a routerLink="/contact" routerLinkActive="active">Contacto</a></li>
           </ul>
 
           <div class="search-box">

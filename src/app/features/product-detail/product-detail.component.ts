@@ -21,7 +21,12 @@ import { SlugService } from '../../core/services/slug.service';
         <div class="detail-grid">
           <!-- Imagen del producto -->
           <div class="detail-image">
-            <div class="image-placeholder">
+            <img 
+              *ngIf="product.image_url && !imageError" 
+              [src]="product.image_url" 
+              [alt]="product.name"
+              (error)="imageError = true">
+            <div *ngIf="!product.image_url || imageError" class="image-placeholder">
               {{ getProductIcon() }}
             </div>
           </div>
@@ -122,6 +127,12 @@ import { SlugService } from '../../core/services/slug.service';
       align-items: center;
       justify-content: center;
       border: 1px solid rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+    }
+    .detail-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .image-placeholder { font-size: 150px; }
     .detail-info { color: white; }
@@ -224,71 +235,70 @@ import { SlugService } from '../../core/services/slug.service';
 export class ProductDetailComponent implements OnInit {
   product: any = null;
   loading = true;
+  imageError = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private productsService: ProductsService,
     private cartService: CartService,
-    private cdr: ChangeDetectorRef,  // ✅ Detector de cambios,
-    private slugService: SlugService  // ✅ Servicio para generar slugs
+    private cdr: ChangeDetectorRef,
+    private slugService: SlugService
   ) {}
-
-  private redirectToCorrectUrl() {
-  if (!this.product) return;
-  
-  const currentSlug = this.route.snapshot.paramMap.get('slug');
-  const correctSlug = this.slugService.generateSlug(this.product.name);
-  
-  if (currentSlug !== correctSlug) {
-    // Redirigir a la URL correcta sin recargar
-    this.router.navigate(['/product', this.product.id, correctSlug], {
-      replaceUrl: true  // Reemplaza la URL en el historial
-    });
-  }
-}
 
   ngOnInit() {
     this.loadProduct();
   }
 
-  async loadProduct() {
-  this.loading = true;
-  this.product = null;
-  this.cdr.detectChanges();
-
-  const idParam = this.route.snapshot.paramMap.get('id');
-  const id = Number(idParam);
-  
-  console.log('🔍 ID del producto desde URL:', id);
-
-  if (!id) {
-    this.router.navigate(['/shop']);
-    return;
-  }
-
-  try {
-    const { data, error } = await this.productsService.getProductById(id);
-    console.log('📦 Resultado producto:', { data, error });
+  private redirectToCorrectUrl() {
+    if (!this.product) return;
     
-    if (error || !data) {
-      console.error('❌ Error cargando producto:', error);
-      this.product = null;
-    } else {
-      this.product = data;
-      console.log('✅ Producto cargado:', this.product.name);
-      
-      // ✅ Redirigir a URL con slug correcto
-      this.redirectToCorrectUrl();
+    const currentSlug = this.route.snapshot.paramMap.get('slug');
+    const correctSlug = this.slugService.generateSlug(this.product.name);
+    
+    if (currentSlug !== correctSlug) {
+      this.router.navigate(['/product', this.product.id, correctSlug], {
+        replaceUrl: true
+      });
     }
-  } catch (err) {
-    console.error('❌ Excepción:', err);
-    this.product = null;
-  } finally {
-    this.loading = false;
-    this.cdr.detectChanges();
   }
-}
+
+  async loadProduct() {
+    this.loading = true;
+    this.product = null;
+    this.imageError = false;
+    this.cdr.detectChanges();
+
+    const idParam = this.route.snapshot.paramMap.get('id');
+    const id = Number(idParam);
+    
+    console.log('🔍 ID del producto desde URL:', id);
+
+    if (!id) {
+      this.router.navigate(['/shop']);
+      return;
+    }
+
+    try {
+      const { data, error } = await this.productsService.getProductById(id);
+      console.log('📦 Resultado producto:', { data, error });
+      
+      if (error || !data) {
+        console.error('❌ Error cargando producto:', error);
+        this.product = null;
+      } else {
+        this.product = data;
+        console.log('✅ Producto cargado:', this.product.name);
+        this.redirectToCorrectUrl();
+      }
+    } catch (err) {
+      console.error('❌ Excepción:', err);
+      this.product = null;
+    } finally {
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
+  }
 
   getProductIcon(): string {
     const categoryId = this.product?.category_id || this.product?.categories?.id;
@@ -310,6 +320,4 @@ export class ProductDetailComponent implements OnInit {
     const whatsappUrl = `https://wa.me/573012680659?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');
   }
-
-  
 }
