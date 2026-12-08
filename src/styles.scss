@@ -1,1 +1,75 @@
-/* You can add global styles to this file, and also import other style files */
+// /* You can add global styles to this file, and also import other style files */
+// * {
+//   margin: 0;
+//   padding: 0;
+//   box-sizing: border-box;
+// }
+
+// body {
+//   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+//   background: #0a0a0a;
+//   color: white;
+//   line-height: 1.6;
+// }
+
+// a {
+//   text-decoration: none;
+//   color: inherit;
+// }
+
+// button {
+//   font-family: inherit;
+// }
+
+// .container {
+//   max-width: 1400px;
+//   margin: 0 auto;
+//   padding: 0 20px;
+// }
+
+// ::-webkit-scrollbar {
+//   width: 10px;
+// }
+
+// ::-webkit-scrollbar-track {
+//   background: #0a0a0a;
+// }
+
+// ::-webkit-scrollbar-thumb {
+//   background: #3b82f6;
+//   border-radius: 5px;
+// }
+
+// ::-webkit-scrollbar-thumb:hover {
+//   background: #2563eb;
+// }
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #0a0a0a;
+  color: white;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
