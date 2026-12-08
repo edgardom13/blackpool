@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ProductsService } from '../../core/services/products.service';
@@ -9,8 +9,9 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
   standalone: true,
   imports: [CommonModule, RouterLink, ProductCardComponent],
   template: `
-    <!-- Hero Section -->
+    <!-- ✅ Hero con imagen de fondo local -->
     <section class="hero">
+      <div class="hero-bg"></div>
       <div class="hero-overlay"></div>
       <div class="hero-content">
         <h1 class="hero-title">
@@ -19,9 +20,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
         </h1>
         <p class="hero-subtitle">JUEGA. MEJORA. DISFRUTA.</p>
         <a routerLink="/shop" class="btn-primary">Comprar ahora →</a>
-      </div>
-      <div class="hero-image">
-        <div class="ball-8">8</div>
       </div>
     </section>
 
@@ -68,20 +66,58 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       </div>
     </section>
 
-    <!-- Banners dinámicos con imagen de fondo -->
+    <!-- CARRUSEL DE BANNERS -->
     <section 
-      class="banner" 
-      *ngFor="let banner of banners"
-      [style.background-image]="banner.image_url ? 'url(' + banner.image_url + ')' : 'none'">
-      <div class="banner-bg-overlay"></div>
-      <div class="banner-content">
-        <h2>{{ banner.title }}<br><span class="blue">{{ banner.subtitle }}</span></h2>
-        <a [routerLink]="banner.button_link || '/shop'" class="btn-outline" *ngIf="banner.button_text">
-          {{ banner.button_text }} →
-        </a>
+      class="banner-carousel"
+      *ngIf="banners.length > 0"
+      (mouseenter)="pauseAutoPlay()"
+      (mouseleave)="resumeAutoPlay()">
+      
+      <div class="carousel-track" [style.transform]="'translateX(-' + (currentSlide * 100) + '%)'">
+        <div 
+          class="banner-slide"
+          *ngFor="let banner of banners"
+          [style.background-image]="banner.image_url ? 'url(' + banner.image_url + ')' : 'none'">
+          <div class="banner-bg-overlay"></div>
+          <div class="banner-content">
+            <h2>{{ banner.title }}<br><span class="blue">{{ banner.subtitle }}</span></h2>
+            <a [routerLink]="banner.button_link || '/shop'" class="btn-outline" *ngIf="banner.button_text">
+              {{ banner.button_text }} →
+            </a>
+          </div>
+          <div class="banner-ball">
+            <div class="ball-8-large">8</div>
+          </div>
+        </div>
       </div>
-      <div class="banner-ball">
-        <div class="ball-8-large">8</div>
+
+      <button 
+        type="button" 
+        class="carousel-arrow arrow-left" 
+        (click)="prevSlide()" 
+        *ngIf="banners.length > 1"
+        aria-label="Anterior">
+        ‹
+      </button>
+
+      <button 
+        type="button" 
+        class="carousel-arrow arrow-right" 
+        (click)="nextSlide()" 
+        *ngIf="banners.length > 1"
+        aria-label="Siguiente">
+        ›
+      </button>
+
+      <div class="carousel-dots" *ngIf="banners.length > 1">
+        <button 
+          type="button"
+          *ngFor="let banner of banners; let i = index"
+          class="dot"
+          [class.active]="i === currentSlide"
+          (click)="goToSlide(i)"
+          [attr.aria-label]="'Banner ' + (i + 1)">
+        </button>
       </div>
     </section>
 
@@ -128,76 +164,89 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
     </section>
   `,
   styles: [`
+    /* ✅ HERO CON IMAGEN DE FONDO LOCAL */
     .hero {
       position: relative;
-      height: 500px;
-      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+      height: 600px;
       display: flex;
       align-items: center;
       overflow: hidden;
+      background: #05070b;
     }
+    /* Capa con tu imagen */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('src/assets/images/baner.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+    /* Overlay oscuro para que el texto se lea perfecto */
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 70% 50%, rgba(59, 130, 246, 0.1), transparent);
+      background: linear-gradient(
+        90deg,
+        rgba(5, 7, 11, 0.92) 0%,
+        rgba(5, 7, 11, 0.75) 40%,
+        rgba(5, 7, 11, 0.35) 70%,
+        rgba(5, 7, 11, 0.15) 100%
+      );
+      z-index: 2;
     }
     .hero-content {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       padding: 0 100px;
-      max-width: 600px;
+      max-width: 700px;
     }
     .hero-title {
-      font-size: 80px;
+      font-size: 90px;
       font-weight: 900;
       margin: 0;
       line-height: 1;
       display: flex;
       flex-direction: column;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.8);
     }
-    .title-black { color: white; font-style: italic; }
-    .title-blue { color: #3b82f6; font-style: italic; }
+    .title-black { 
+      color: white; 
+      font-style: italic; 
+    }
+    .title-blue { 
+      color: #0095ff; 
+      font-style: italic; 
+      text-shadow: 0 0 30px rgba(0, 149, 255, 0.6);
+    }
     .hero-subtitle {
-      color: #ccc;
-      font-size: 20px;
-      margin: 20px 0 30px;
-      letter-spacing: 3px;
+      color: #e2e8f0;
+      font-size: 22px;
+      margin: 24px 0 36px;
+      letter-spacing: 4px;
+      font-weight: 600;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.9);
     }
     .btn-primary {
       display: inline-block;
-      background: #3b82f6;
+      background: linear-gradient(135deg, #0095ff, #2563eb);
       color: white;
-      padding: 15px 30px;
+      padding: 16px 36px;
       border-radius: 30px;
       text-decoration: none;
       font-weight: bold;
+      font-size: 16px;
       transition: all 0.3s;
       border: none;
       cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 149, 255, 0.4);
     }
     .btn-primary:hover {
-      background: #2563eb;
-      transform: scale(1.05);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 32px rgba(0, 149, 255, 0.6);
     }
-    .hero-image {
-      position: absolute;
-      right: 100px;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    .ball-8 {
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle at 30% 30%, #444, #000);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 80px;
-      font-weight: bold;
-      color: white;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    }
+
     .categories {
       padding: 60px 0;
       background: #0a0a0a;
@@ -254,6 +303,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       padding: 10px 20px;
       border-radius: 25px;
       transition: all 0.3s;
+      display: inline-block;
     }
     .btn-outline:hover {
       background: #3b82f6;
@@ -285,8 +335,20 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       100% { transform: rotate(360deg); }
     }
 
-    /* ✅ BANNER CON IMAGEN DE FONDO */
-    .banner {
+    /* CARRUSEL DE BANNERS */
+    .banner-carousel {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      background: #0a0a0a;
+    }
+    .carousel-track {
+      display: flex;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+    }
+    .banner-slide {
+      min-width: 100%;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -295,9 +357,8 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       justify-content: space-between;
       align-items: center;
       position: relative;
-      overflow: hidden;
       min-height: 380px;
-      transition: background 0.5s ease;
+      box-sizing: border-box;
     }
     .banner-bg-overlay {
       position: absolute;
@@ -331,6 +392,65 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       font-weight: bold;
       color: white;
       box-shadow: 0 0 60px rgba(59, 130, 246, 0.5);
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 4px;
+    }
+    .arrow-left { left: 24px; }
+    .arrow-right { right: 24px; }
+    .carousel-arrow:hover {
+      background: #0095ff;
+      border-color: #0095ff;
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 0 20px rgba(0, 149, 255, 0.6);
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.3s ease;
+    }
+    .dot:hover {
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .dot.active {
+      background: #0095ff;
+      width: 32px;
+      border-radius: 6px;
+      box-shadow: 0 0 12px rgba(0, 149, 255, 0.7);
     }
 
     .features {
@@ -372,29 +492,41 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
     @media (max-width: 1024px) {
       .categories-grid { grid-template-columns: repeat(4, 1fr); }
       .hero-content { padding: 0 40px; }
-      .hero-title { font-size: 60px; }
-      .banner { padding: 60px 40px; }
+      .hero-title { font-size: 70px; }
+      .banner-slide { padding: 60px 40px; }
       .banner-content h2 { font-size: 36px; }
     }
     @media (max-width: 768px) {
       .categories-grid { grid-template-columns: repeat(3, 1fr); }
       .features-grid { grid-template-columns: repeat(2, 1fr); }
       .community-grid { grid-template-columns: repeat(3, 1fr); }
-      .hero-image { display: none; }
-      .hero-content { padding: 0 20px; text-align: center; }
-      .banner { padding: 40px 20px; min-height: 280px; }
+      .hero { height: 450px; }
+      .hero-content { padding: 0 20px; text-align: center; max-width: 100%; }
+      .hero-title { font-size: 48px; }
+      .hero-subtitle { font-size: 16px; letter-spacing: 2px; }
+      .hero-overlay {
+        background: linear-gradient(180deg, rgba(5,7,11,0.7) 0%, rgba(5,7,11,0.9) 100%);
+      }
+      .banner-slide { padding: 40px 20px; min-height: 280px; }
       .banner-content h2 { font-size: 28px; }
       .ball-8-large { width: 100px; height: 100px; font-size: 40px; }
+      .carousel-arrow { width: 40px; height: 40px; font-size: 22px; }
+      .arrow-left { left: 12px; }
+      .arrow-right { right: 12px; }
     }
   `]
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
   featuredProducts: any[] = [];
   categories: any[] = [];
   loadingProducts = true;
   productsError = '';
   communityEmojis = ['🎱', '🎯', '🏆', '🎲', '🎪', '🎭'];
   banners: any[] = [];
+
+  currentSlide = 0;
+  private autoPlayInterval: any = null;
+  private readonly AUTO_PLAY_MS = 5000;
 
   constructor(
     private productsService: ProductsService,
@@ -407,15 +539,61 @@ export class HomeComponent implements OnInit {
     this.loadBanners();
   }
 
+  ngOnDestroy() {
+    if (this.autoPlayInterval) {
+      clearInterval(this.autoPlayInterval);
+    }
+  }
+
   async loadBanners() {
     try {
       const result = await this.productsService.getBanners();
       this.banners = Array.isArray(result.data) ? result.data : [];
       console.log('✅ Banners cargados:', this.banners.length);
+      this.startAutoPlay();
       this.cdr.detectChanges();
     } catch (err) {
       console.error('❌ Error cargando banners:', err);
     }
+  }
+
+  startAutoPlay() {
+    if (this.banners.length <= 1) return;
+    this.autoPlayInterval = setInterval(() => {
+      this.nextSlide();
+    }, this.AUTO_PLAY_MS);
+  }
+
+  pauseAutoPlay() {
+    if (this.autoPlayInterval) {
+      clearInterval(this.autoPlayInterval);
+      this.autoPlayInterval = null;
+    }
+  }
+
+  resumeAutoPlay() {
+    if (!this.autoPlayInterval && this.banners.length > 1) {
+      this.startAutoPlay();
+    }
+  }
+
+  nextSlide() {
+    if (this.banners.length === 0) return;
+    this.currentSlide = (this.currentSlide + 1) % this.banners.length;
+    this.cdr.detectChanges();
+  }
+
+  prevSlide() {
+    if (this.banners.length === 0) return;
+    this.currentSlide = (this.currentSlide - 1 + this.banners.length) % this.banners.length;
+    this.cdr.detectChanges();
+  }
+
+  goToSlide(index: number) {
+    this.currentSlide = index;
+    this.pauseAutoPlay();
+    this.resumeAutoPlay();
+    this.cdr.detectChanges();
   }
 
   async loadFeaturedProducts() {
