@@ -112,13 +112,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Comunidad Black Pool</h2>
-          <div class="social-links">
-            <span>Síguenos en nuestras redes</span>
-            <a href="#">📷</a>
-            <a href="#">🎵</a>
-            <a href="#">▶️</a>
-            <a href="#">📘</a>
-          </div>
         </div>
         <div class="community-grid">
           <div class="community-item" *ngFor="let emoji of communityEmojis">
