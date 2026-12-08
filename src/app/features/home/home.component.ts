@@ -176,7 +176,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
     .hero-bg {
       position: absolute;
       inset: 0;
-      background-image: url('/assets/images/baner.png');
+      background-image: url('src/assets/images/baner.png');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
