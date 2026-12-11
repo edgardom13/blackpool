@@ -25,12 +25,16 @@ import { ImageUploadComponent } from '../../../shared/components/image-upload/im
           <a (click)="activeTab = 'events'" [class.active]="activeTab === 'events'">📅 Eventos</a>
           <a (click)="activeTab = 'videos'" [class.active]="activeTab === 'videos'">🎥 Videos</a>
           <a routerLink="/" class="back-link">🏠 Volver a la tienda</a>
+          <button type="button" class="btn-logout-sidebar" (click)="logout()">🚪 Salir</button>
         </nav>
       </aside>
       <main class="main-content">
         <header class="dashboard-header">
           <h1>{{ getTabTitle() }}</h1>
-          <div class="user-info"><span>{{ userEmail }}</span></div>
+          <div class="user-info">
+            <span>{{ userEmail }}</span>
+            <button type="button" class="btn-logout" (click)="logout()">🚪 Salir</button>
+          </div>
         </header>
 
         <!-- RESUMEN -->
@@ -309,10 +313,45 @@ import { ImageUploadComponent } from '../../../shared/components/image-upload/im
     .sidebar-nav a { display: block; color: #94a3b8; padding: 12px; margin-bottom: 6px; border-radius: 8px; cursor: pointer; transition: all 0.2s; text-decoration: none; }
     .sidebar-nav a:hover, .sidebar-nav a.active { background: #121b29; color: #38bdf8; }
     .back-link { margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; color: #38bdf8; }
+    .btn-logout-sidebar {
+      width: 100%;
+      margin-top: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 11px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .btn-logout-sidebar:hover {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
     .main-content { flex: 1; padding: 28px; overflow-x: auto; }
     .dashboard-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
     .dashboard-header h1 { color: #fff; margin: 0; }
-    .user-info { color: #94a3b8; }
+    .user-info { display: flex; align-items: center; gap: 12px; color: #94a3b8; flex-wrap: wrap; }
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+    .btn-logout:hover {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .stat-card { background: #101722; border: 1px solid rgba(148,163,184,0.15); border-radius: 12px; padding: 22px; }
     .stat-card h3 { color: #94a3b8; margin: 0 0 8px 0; font-size: 13px; }
@@ -358,8 +397,9 @@ import { ImageUploadComponent } from '../../../shared/components/image-upload/im
     @media (max-width: 960px) {
       .dashboard { flex-direction: column; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
-      .sidebar-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+      .sidebar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
       .sidebar-nav a { margin-bottom: 0; }
+      .btn-logout-sidebar { width: auto; margin-top: 0; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } }
@@ -400,6 +440,16 @@ export class AdminDashboardComponent implements OnInit {
       this.userEmail = user?.email || '';
     });
     this.loadAll();
+  }
+
+  async logout() {
+    try {
+      await this.authService.signOut();
+    } catch (err) {
+      console.error('❌ Error al cerrar sesión:', err);
+    } finally {
+      this.router.navigate(['/auth/login']);
+    }
   }
 
   async loadAll() {
