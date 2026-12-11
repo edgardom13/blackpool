@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -29,7 +29,9 @@ import { AuthService } from '../../../core/services/auth.service';
             <input type="password" [(ngModel)]="password" name="password" required>
           </div>
           <div *ngIf="error" class="error-message">{{ error }}</div>
-          <button type="submit" class="btn-submit">Ingresar</button>
+          <button type="submit" class="btn-submit" [disabled]="loading">
+            {{ loading ? 'Ingresando...' : 'Ingresar' }}
+          </button>
         </form>
         <p class="auth-link">
           ¿No tienes cuenta? <a routerLink="/register">Regístrate aquí</a>
@@ -139,8 +141,12 @@ import { AuthService } from '../../../core/services/auth.service';
       cursor: pointer;
       transition: background 0.3s;
     }
-    .btn-submit:hover {
+    .btn-submit:hover:not(:disabled) {
       background: #2563eb;
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .auth-link {
       text-align: center;
@@ -158,27 +164,37 @@ export class LoginComponent {
   email = '';
   password = '';
   error = '';
+  loading = false;
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   async onSubmit() {
     this.error = '';
-    
+
     if (!this.email || !this.password) {
       this.error = 'Por favor completa todos los campos';
       return;
     }
 
+    this.loading = true;
+    this.cdr.detectChanges();
+
     try {
       const result = await this.authService.signIn(this.email, this.password);
-      if (result.error) {
-       this.error = result.error?.message || 'Error al iniciar sesión';
+      if (result?.error) {
+        this.error = result.error?.message || 'Error al iniciar sesión';
+      } else {
+        await this.router.navigate(['/dashboard']);
       }
     } catch (err: any) {
       this.error = err?.message || 'Error al iniciar sesión';
+    } finally {
+      this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 }
