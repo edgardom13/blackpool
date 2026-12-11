@@ -1,5 +1,4 @@
-import { Component, OnInit, ElementRef, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -508,16 +507,19 @@ export class HeaderComponent implements OnInit {
     private productsService: ProductsService,
     private slugService: SlugService,
     private router: Router,
-    private elRef: ElementRef
+    private elRef: ElementRef,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
+      this.cdr.detectChanges();
     });
 
     this.cartService.cartItems.subscribe(items => {
-      this.cartCount = items.reduce((count, item) => count + item.quantity, 0);
+      this.cartCount = (items || []).reduce((count, item) => count + Number(item.quantity || 0), 0);
+      this.cdr.detectChanges();
     });
 
     if (typeof window !== 'undefined') {

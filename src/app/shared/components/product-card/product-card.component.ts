@@ -1,6 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { SlugService } from '../../../core/services/slug.service';
 
@@ -33,8 +33,16 @@ import { SlugService } from '../../../core/services/slug.service';
         </div>
       </a>
       <div class="product-actions">
-        <button class="add-to-cart" type="button" (click)="addToCart()">
-          🛒 Añadir al carrito
+        <button
+          class="add-to-cart"
+          [class.added]="addedSuccess"
+          [disabled]="adding || product?.stock === 0"
+          type="button"
+          (click)="onActionClick($event)">
+          <ng-container *ngIf="product?.stock === 0">Agotado</ng-container>
+          <ng-container *ngIf="product?.stock !== 0 && adding">⏳ Añadiendo...</ng-container>
+          <ng-container *ngIf="product?.stock !== 0 && !adding && addedSuccess">👁️ Ver producto</ng-container>
+          <ng-container *ngIf="product?.stock !== 0 && !adding && !addedSuccess">🛒 Añadir al carrito</ng-container>
         </button>
       </div>
     </div>
@@ -157,6 +165,8 @@ import { SlugService } from '../../../core/services/slug.service';
     }
     .product-actions {
       padding: 6px 16px 16px;
+      position: relative;
+      z-index: 3;
     }
     .add-to-cart {
       width: 100%;
@@ -171,20 +181,33 @@ import { SlugService } from '../../../core/services/slug.service';
       transition: all 0.25s ease;
       box-shadow: 0 0 14px rgba(0, 149, 255, 0.2);
     }
-    .add-to-cart:hover {
+    .add-to-cart:hover:not(:disabled) {
       background: linear-gradient(135deg, #0095ff, #2563eb);
       border-color: #38bdf8;
       box-shadow: 0 0 22px rgba(0, 149, 255, 0.65);
+    }
+    .add-to-cart.added {
+      background: linear-gradient(135deg, #0095ff, #8b5cf6);
+      border-color: #38bdf8;
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.65);
+    }
+    .add-to-cart:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   `]
 })
 export class ProductCardComponent {
   @Input() product: any;
   imageError = false;
+  adding = false;
+  addedSuccess = false;
 
   constructor(
     private cartService: CartService,
-    private slugService: SlugService
+    private slugService: SlugService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   getProductUrl(): string[] {
@@ -202,8 +225,29 @@ export class ProductCardComponent {
     this.imageError = true;
   }
 
-  addToCart() {
-    this.cartService.addToCart(this.product.id);
+  async onActionClick(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.addedSuccess) {
+      this.router.navigate(this.getProductUrl());
+      return;
+    }
+
+    if (!this.product?.id || this.adding) return;
+
+    this.adding = true;
+    this.cdr.detectChanges();
+
+    try {
+      await this.cartService.addToCart(this.product.id);
+      this.addedSuccess = true;
+    } catch (err) {
+      console.error('❌ Error al agregar al carrito desde card:', err);
+    } finally {
+      this.adding = false;
+      this.cdr.detectChanges();
+    }
   }
 
   toggleWishlist(event: Event) {
