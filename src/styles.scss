@@ -36,6 +36,7 @@ html, body {
 router-outlet + * {
   display: block;
   padding-top: 0px;
+  margin-top: -15px;
 }
 
 @media (max-width: 767px) {
