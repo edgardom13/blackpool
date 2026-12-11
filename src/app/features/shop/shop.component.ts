@@ -8,7 +8,12 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
   standalone: true,
   imports: [CommonModule, ProductCardComponent],
   template: `
-
+    <section class="shop-hero">
+      <div class="container">
+        <h1>Tienda <span>Black Pool</span></h1>
+        <p>Equipamiento profesional de billar, accesorios y más</p>
+      </div>
+    </section>
 
     <section class="shop-content">
       <div class="container">
@@ -37,7 +42,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
 
         <div *ngIf="!loading && error" class="state-message error">
           <p>⚠️ {{ error }}</p>
-          <button class="btn-primary" (click)="loadProducts()">Reintentar</button>
+          <button type="button" class="btn-primary" (click)="loadProducts()">Reintentar</button>
         </div>
 
         <div *ngIf="!loading && !error" class="products-grid">
@@ -56,33 +61,33 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
   styles: [`
     .shop-hero {
       background: radial-gradient(circle at 70% 40%, rgba(0, 149, 255, 0.22), transparent 60%), linear-gradient(135deg, #05070b, #0c1829);
-      padding: 56px 0;
+      padding: 46px 0;
       text-align: center;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
     }
     .shop-hero h1 {
       color: #ffffff;
-      font-size: clamp(32px, 4.5vw, 48px);
+      font-size: clamp(30px, 4.5vw, 46px);
       font-weight: 900;
       font-style: italic;
-      margin: 0 0 10px 0;
+      margin: 0 0 8px 0;
     }
     .shop-hero h1 span { color: #0095ff; }
-    .shop-hero p { color: #94a3b8; font-size: 16px; margin: 0; }
+    .shop-hero p { color: #94a3b8; font-size: 15px; margin: 0; }
     .container {
       max-width: 1400px;
       margin: 0 auto;
       padding: 0 20px;
     }
     .shop-content {
-      padding: 40px 0 80px;
+      padding: 36px 0 80px;
       background: #06090e;
       min-height: 55vh;
     }
     .filters {
       display: flex;
       gap: 10px;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       flex-wrap: wrap;
     }
     .filter-btn {
@@ -156,7 +161,7 @@ export class ShopComponent implements OnInit {
 
   constructor(
     private productsService: ProductsService,
-    private cdr: ChangeDetectorRef   // ✅ Inyectamos el detector de cambios
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -169,7 +174,7 @@ export class ShopComponent implements OnInit {
     this.error = '';
     this.products = [];
     this.filteredProducts = [];
-    this.cdr.detectChanges(); // ✅ Muestra spinner
+    this.cdr.detectChanges();
 
     try {
       const result = await this.productsService.getAllProducts();
@@ -177,16 +182,17 @@ export class ShopComponent implements OnInit {
         this.error = 'No se pudieron cargar los productos.';
         console.error('❌ Error:', result.error);
       } else {
-        this.products = Array.isArray(result.data) ? result.data : [];
-        this.filteredProducts = this.products;
-        console.log('✅ Productos tienda:', this.products.length);
+        const allProducts = Array.isArray(result.data) ? result.data : [];
+        // Solo muestra los productos que no están ocultos en el dashboard
+        this.products = allProducts.filter((p: any) => p.visible !== false);
+        this.applyFilter();
       }
     } catch (err) {
       this.error = 'Error de conexión.';
       console.error('❌ Excepción:', err);
     } finally {
       this.loading = false;
-      this.cdr.detectChanges(); // ✅ Dibuja los productos YA
+      this.cdr.detectChanges();
     }
   }
 
@@ -194,8 +200,7 @@ export class ShopComponent implements OnInit {
     try {
       const result = await this.productsService.getCategories();
       this.categories = Array.isArray(result.data) ? result.data : [];
-      console.log('✅ Categorías tienda:', this.categories.length);
-      this.cdr.detectChanges(); // ✅ Dibuja los filtros
+      this.cdr.detectChanges();
     } catch (err) {
       console.error('❌ Error categorías:', err);
     }
@@ -203,13 +208,18 @@ export class ShopComponent implements OnInit {
 
   filterByCategory(slug: string) {
     this.selectedCategory = slug;
-    if (slug === 'all') {
-      this.filteredProducts = this.products;
+    this.applyFilter();
+    this.cdr.detectChanges();
+  }
+
+  private applyFilter() {
+    const visibleItems = this.products.filter((p: any) => p.visible !== false);
+    if (this.selectedCategory === 'all') {
+      this.filteredProducts = visibleItems;
     } else {
-      this.filteredProducts = this.products.filter(
-        p => p.categories?.slug === slug
+      this.filteredProducts = visibleItems.filter(
+        (p: any) => p.categories?.slug === this.selectedCategory
       );
     }
-    this.cdr.detectChanges(); // ✅ Dibuja el filtro aplicado
   }
 }

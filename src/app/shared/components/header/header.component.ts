@@ -558,8 +558,10 @@ export class HeaderComponent implements OnInit {
 
     this.filteredProducts = this.allProducts
       .filter(p =>
-        p.name?.toLowerCase().includes(query) ||
-        p.categories?.name?.toLowerCase().includes(query)
+        p.visible !== false && (
+          p.name?.toLowerCase().includes(query) ||
+          p.categories?.name?.toLowerCase().includes(query)
+        )
       )
       .slice(0, 8);
 
